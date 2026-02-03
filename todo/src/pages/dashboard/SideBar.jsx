@@ -1,156 +1,199 @@
 import * as React from 'react';
-import { styled } from '@mui/material/styles';
-import Box from '@mui/material/Box';
-import Drawer from '@mui/material/Drawer';
-import CssBaseline from '@mui/material/CssBaseline';
-import MuiAppBar from '@mui/material/AppBar';
-import Toolbar from '@mui/material/Toolbar';
+import ListSubheader from '@mui/material/ListSubheader';
 import List from '@mui/material/List';
-import Typography from '@mui/material/Typography';
-import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import Collapse from '@mui/material/Collapse';
 import InboxIcon from '@mui/icons-material/MoveToInbox';
-import MailIcon from '@mui/icons-material/Mail';
-import mis from "../../assets/mis.png";
-import Avatar from '@mui/material/Avatar';
-import Stack from '@mui/material/Stack';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import { Badge, Paper } from '@mui/material';
-import { Outlet, Link } from 'react-router-dom';
+import DraftsIcon from '@mui/icons-material/Drafts';
+import SendIcon from '@mui/icons-material/Send';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import StarBorder from '@mui/icons-material/StarBorder';
+import { Box, IconButton, Tooltip } from '@mui/material';
+import mis from '../../assets/mis.png';
+import BookmarkIcon from '@mui/icons-material/Bookmark';
+import CameraAltIcon from '@mui/icons-material/CameraAlt';
+import CameraFrontIcon from '@mui/icons-material/CameraFront';
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
+import ListAltIcon from '@mui/icons-material/ListAlt';
+import PersonIcon from '@mui/icons-material/Person';
+import styles from './sidebar.module.scss';
+import PeopleIcon from '@mui/icons-material/People';
+import HomeIcon from '@mui/icons-material/Home';
 
-const drawerWidth = 240;
 
-const Main = styled('main')(({ theme }) => ({
-  flexGrow: 1,
-  padding: theme.spacing(3),
-  marginLeft: drawerWidth,
-  backgroundColor: '#f5f5f5',
-  minHeight: '100vh',
-  paddingTop: theme.spacing(10), // Add padding top to account for fixed AppBar
-}));
 
-const AppBar = styled(MuiAppBar)(({ theme }) => ({
-  width: `calc(100% - ${drawerWidth}px)`,
-  marginLeft: `${drawerWidth}px`,
-}));
+export default function NestedList({ width = '100%', onToggleSidebar, isCollapsed }) {
+  const [openItem, setOpenItem] = React.useState(null);
 
-const DrawerHeader = styled('div')(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  padding: theme.spacing(0, 1),
-  ...theme.mixins.toolbar,
-  justifyContent: 'center',
-}));
+  const handleToggle = (item) => {
+    setOpenItem(prev => (prev === item ? null : item));
+  };
 
-function SideBar() {
   return (
-    <Box sx={{ display: 'flex', bgcolor: '#080606' }}>
-      <Main>
-        {/* Removed <DrawerHeader /> here */}
-        <Box 
-          sx={{ 
-            width: '100%', 
-            maxWidth: 1200, 
-            mx: 'auto', 
-          }}
-        >
-          <Paper 
-            elevation={0} 
-            sx={{ 
-              p: 4, 
-              borderRadius: 2,
-              backgroundColor: '#fff',
-              minHeight: '70vh',
+    <Box sx={{ width, height: '100%', transition: 'width 0.3s ease' }}>
+      {isCollapsed ? (
+        // Collapsed sidebar - only icons
+        <List className={styles.list}>
+          <ListSubheader 
+            component="div"
+            sx={{
+              bgcolor: '#f4f4f4',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: '1rem 0',
+              minHeight: '80px',
             }}
           >
-            <Outlet />
-          </Paper>
-        </Box>
-      </Main>
-      <CssBaseline />
-      <AppBar position="fixed" sx={{bgcolor: '#fff', boxShadow: 'none', borderBottom: '1px solid #e0e0e0'}}>
-        <Toolbar>
-          <Typography variant="h6" noWrap component="div" sx={{color: '#000', fontWeight: 600}}>
-            Todo list
-          </Typography>
-          <Box sx={{ flexGrow: 1 }} />
-          
-          <Stack direction="row" spacing={2} sx={{ alignItems:'center',}}>
-            <Badge badgeContent={2} color="primary">
-              <NotificationsIcon sx={{ color: '#6e6b6b', }} />
-            </Badge>
-            <Avatar alt="Remy Sharp" src="/static/images/avatar/1.jpg" />
-          </Stack>
-        </Toolbar>
-      </AppBar>
-      <Drawer
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': {
-            width: drawerWidth,
-            boxSizing: 'border-box',
-            border: 'none',
-            bgcolor: '#d8d8d8',
-          },
-        }}
-        variant="permanent"
-        anchor="left"
-      >
-        <DrawerHeader>
-          <img
-            src={mis}
-            alt="MIS Logo"
-            style={{
-              width: 50,
-              height: 'auto',
-              objectFit: 'contain',
-            }}
-          />
-          <Typography sx={{ ml: 1, fontWeight: 600 }}>MIS PROJECT</Typography>
-        </DrawerHeader>
-       
-        <List>
-          {[
-            { label: 'Inbox', to: '/sidebar/inbox' },
-            { label: 'Starred', to: '/sidebar/starred' },
-            { label: 'Send email', to: '/sidebar/send-email' },
-            { label: 'Drafts', to: '/sidebar/drafts' },
-          ].map((item, index) => (
-            <ListItem key={item.label} disablePadding>
-              <ListItemButton component={Link} to={item.to}>
-                <ListItemIcon>
-                  {index % 2 === 0 ? <InboxIcon /> : <MailIcon />}
-                </ListItemIcon>
-                <ListItemText primary={item.label} />
-              </ListItemButton>
-            </ListItem>
-          ))}
+            <Tooltip title="Expand sidebar" placement="right">
+              <IconButton onClick={onToggleSidebar} size="small">
+                <ArrowForwardIosIcon />
+              </IconButton>
+            </Tooltip>
+          </ListSubheader>
+
+          <Tooltip title="Sent mail" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ mt: 7, justifyContent: 'center' }}>
+              <ListItemIcon sx={{ minWidth: 'auto' }}>
+                <SendIcon />
+              </ListItemIcon>
+            </ListItemButton>
+          </Tooltip>
+
+          <Tooltip title="Drafts" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }}>
+              <ListItemIcon sx={{ minWidth: 'auto' }}>
+                <DraftsIcon />
+              </ListItemIcon>
+            </ListItemButton>
+          </Tooltip>
+
+          <Tooltip title="Bookmark" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }}>
+              <ListItemIcon sx={{ minWidth: 'auto' }}>
+                <BookmarkIcon />
+              </ListItemIcon>
+            </ListItemButton>
+          </Tooltip>
+
+          <Tooltip title="Inbox" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }}>
+              <ListItemIcon sx={{ minWidth: 'auto' }}>
+                <InboxIcon />
+              </ListItemIcon>
+            </ListItemButton>
+          </Tooltip>
+
+          <Tooltip title="Photos" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }}>
+              <ListItemIcon sx={{ minWidth: 'auto' }}>
+                <CameraAltIcon />
+              </ListItemIcon>
+            </ListItemButton>
+          </Tooltip>
         </List>
-        
-        <List>
-          {[
-            { label: 'All mail', to: '/sidebar/all-mail' },
-            { label: 'Trash', to: '/sidebar/trash' },
-            { label: 'Spam', to: '/sidebar/spam' },
-          ].map((item, index) => (
-            <ListItem key={item.label} disablePadding>
-              <ListItemButton component={Link} to={item.to}>
-                <ListItemIcon>
-                  {index % 2 === 0 ? <InboxIcon /> : <MailIcon />}
+      ) : (
+        // Expanded sidebar - full content
+        <List   
+          className={styles.list}
+          component="nav"
+          aria-labelledby="nested-list-subheader"
+          subheader={
+            <ListSubheader 
+              component="div" 
+              id="nested-list-subheader" 
+              className={styles.header}
+              sx={{
+                bgcolor: '#f4f4f4',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingRight: '0.5rem',
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <img
+                  src={mis}
+                  alt="MIS Logo"
+                  className={styles.logo}
+                />
+                <h3 className={styles.title}>TODO LIST</h3>
+              </Box>
+
+              <Tooltip title="Collapse sidebar">
+                <IconButton onClick={onToggleSidebar} size="small">
+                  <ArrowBackIosIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </ListSubheader>
+          }
+        >
+
+           
+          <ListItemButton className={styles.listItem} sx={{ mt: 7 }}>
+            <ListItemIcon className={styles.listItemIcon}>
+              <HomeIcon />
+            </ListItemIcon>
+            <ListItemText primary="HOME" className={styles.listItemText} />
+          </ListItemButton>
+
+          <ListItemButton className={styles.listItem}>
+            <ListItemIcon className={styles.listItemIcon}>
+              <LibraryBooksIcon />
+            </ListItemIcon>
+            <ListItemText primary="SDLC" className={styles.listItemText} />
+          </ListItemButton>
+
+          <ListItemButton className={styles.listItem}>
+            <ListItemIcon className={styles.listItemIcon}>
+              <PeopleIcon />
+            </ListItemIcon>
+            <ListItemText primary="TEAM" className={styles.listItemText} />
+          </ListItemButton>
+
+          <ListItemButton className={styles.listItem}>
+            <ListItemIcon className={styles.listItemIcon}>
+              <PersonIcon />
+            </ListItemIcon>
+            <ListItemText primary="ROLE" className={styles.listItemText} />
+          </ListItemButton>
+
+          <ListItemButton className={styles.listItem}>
+            <ListItemIcon className={styles.listItemIcon}>
+              <ListAltIcon />
+            </ListItemIcon>
+            <ListItemText primary="MASTER LIST" className={styles.listItemText} />
+          </ListItemButton>
+
+
+         
+          {/* <ListItemButton 
+            onClick={() => handleToggle('inbox')}
+            className={styles.listItem}
+          >
+            <ListItemIcon className={styles.listItemIcon}>
+              <InboxIcon />
+            </ListItemIcon>
+            <ListItemText primary="Inbox" className={styles.listItemText} />
+            {openItem === 'inbox' ? <ExpandLess /> : <ExpandMore />}
+          </ListItemButton>
+          <Collapse in={openItem === 'inbox'} timeout="auto" unmountOnExit>
+            <List component="div" disablePadding>
+              <ListItemButton className={styles.nestedItem}>
+                <ListItemIcon className={styles.listItemIcon}>
+                  <StarBorder />
                 </ListItemIcon>
-                <ListItemText primary={item.label} />
+                <ListItemText primary="Starred" className={styles.listItemText} />
               </ListItemButton>
-            </ListItem>
-          ))}
+            </List>
+          </Collapse> */}
         </List>
-        
-      </Drawer>
-      
+      )}
     </Box>
   );
 }
-
-export default SideBar;

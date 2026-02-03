@@ -1,89 +1,104 @@
-import * as React from 'react';
-import {
-  Box,
-  Card,
-  CardContent,
-  Typography,
-  Checkbox,
-  IconButton,
-  Tabs,
-  Tab,
-  Stack,
-} from '@mui/material';
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import { Avatar, AvatarGroup, Box, Button } from '@mui/material';
+import React from 'react'
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import reindeer from "../../assets/reindeer.jpg";
 
-function TodoCard({ title, description, time, checked }) {
+const content = () => {
   return (
-    <Card sx={{ mb: 2, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-      <CardContent>
-        <Stack direction="row" alignItems="flex-start" spacing={1}>
-          <Checkbox checked={checked} />
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
-              {title}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              {description}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {time}
-            </Typography>
-          </Box>
-          <IconButton size="small">
-            <MoreHorizIcon />
-          </IconButton>
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-}
+   <Box sx={{
+    display:'flex',
+    alignItems:'flex-start',
+    justifyContent:'space-evenly',
+    flexWrap: 'wrap',
+    margin:2,
+    gap:5,
+    }}>
 
-function TodoListBox() {
-  const [activeTab, setActiveTab] = React.useState(0);
+    <Box sx={{bgcolor:'#f1f1f1',
+      display:'flex',
+      width: '350px',
+      minHeight: '70vh',
+      height:'auto',
+      flexDirection:'column',
+      borderRadius:3,
+      boxShadow: '10px 16px 15px rgba(3, 2, 2, 0.15)',
+      
+      
 
-  const handleTabChange = (event, newValue) => {
-    setActiveTab(newValue);
-  };
+      }} >
+      <Box sx={{
+        bgcolor: '#e9e9e9',
+        borderRadius: '20px 20px 0 0',
+        height:'50px',
+        display:'flex',
+        justifyContent:'center',
+        alignItems:'center',
 
-  const tasks = [
-    {
-      title: 'Create Treatment Plan',
-      description: 'Lorem ipsum dolor sit amet, consectetur elit iday norem idstib',
-      time: '10:30 AM - 12:00 PM',
-      checked: true,
-    },
-    {
-      title: 'Create Treatment Plan',
-      description: 'Lorem ipsum dolor sit amet, consectetur elit iday norem idstib',
-      time: '10:30 AM - 12:00 PM',
-      checked: true,
-    },
-  ];
-
-  return (
-    <Box sx={{ width: '100%', maxWidth: 800, mx: 'auto', p: 3 }}>
-      <Tabs 
-        value={activeTab} 
-        onChange={handleTabChange}
-        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
-      >
-        <Tab label="Active Task" />
-        <Tab label="Completed" />
-      </Tabs>
-
-      <Box>
-        {tasks.map((task, index) => (
-          <TodoCard
-            key={index}
-            title={task.title}
-            description={task.description}
-            time={task.time}
-            checked={task.checked}
-          />
-        ))}
+      }}>
+      NAME OF THE SYSTEM
+      
       </Box>
+
+      {/* this is the button add */}
+      <Button sx={{
+          bgcolor:'#4475be',
+          color: '#ffff',
+          margin:2,
+      }} > 
+ <AddIcon/> 
+ </Button>
+
+<Box sx={{
+  bgcolor:'#dfdfdf',
+  margin:'0 20px 0 20px',
+  padding:1,
+  minHeight:'40vh',
+  borderRadius:2,
+position: 'relative',
+  }}>
+note or the todo list
+
+{/* the pencil/ edit icon */}
+<EditIcon sx={{
+  position: 'absolute',
+    top: 8,
+    right: 8,
+    cursor: 'pointer',
+}}/>
+
+
+</Box>
+
+{/* Profiles avatar */}
+<Box sx={{
+  display:'flex',
+  justifyContent:'flex-start',
+  margin:2,
+
+
+}}>
+<AvatarGroup max={5}>
+  <Avatar> 
+          <AddIcon/> 
+        </Avatar>
+      <Avatar alt="Remy Sharp" src={reindeer} />
+      <Avatar alt="Travis Howard" src={reindeer} />
+      <Avatar alt="Cindy Baker" src={reindeer} />
+      <Avatar alt="Agnes Walker" src={reindeer} />
+        
+    </AvatarGroup>
     </Box>
-  );
+
+    </Box>
+    
+    
+
+
+  </Box>
+
+  
+  )
 }
 
-export default TodoListBox;
+export default content;

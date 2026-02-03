@@ -3,8 +3,8 @@ import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import React, { useState } from 'react'
-import NestedList from './NestedList';
-import ProductsList from './content';
+import NestedList from './sidebar';
+import ProductsList from './Content';
 
 
 const Practice = () => {
@@ -69,9 +69,10 @@ const Practice = () => {
           paddingRight: 0,
           flexShrink: 0,  // Prevents from shrinking
         }}>
-          <IconButton>
+          {/* <IconButton>
           <NotificationsIcon sx={{ fontSize: 28, mr: 2, color: '#adacac' }} />
-          </IconButton>
+          </IconButton> */}
+          <p>SHAMPOO D KALBO</p>
           <Avatar
             alt="Travis Howard" 
             sizes='small'
@@ -106,7 +107,7 @@ const Practice = () => {
 
           {/* Search and Button - Right Side */}
           <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-            <TextField 
+            {/* <TextField 
               id="standard-basic" 
               label="Search" 
               variant="standard" 
@@ -117,7 +118,7 @@ const Practice = () => {
                   </InputAdornment>
                 ),
               }} 
-            />
+            /> */}
             <Button variant="contained" startIcon={<AddIcon />}>
               Add new list
             </Button>
