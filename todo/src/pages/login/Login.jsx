@@ -4,8 +4,17 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import reindeer from "../../assets/reindeer.jpg";
 import mis from "../../assets/mis.png";
 import { schema } from '../schema/LoginSchema';
+import { useUserLoginMutation } from '../../features/api/login/loginApi';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { setCredentials } from '../../features/api/slice/authSlice';
+
 
 const Login = () => {
+const navigate = useNavigate()
+const dispatch = useDispatch();
+const [userLogin] = useUserLoginMutation()
+
   // 1. Initialize React Hook Form with Yup validation schema
   const {
     register,
@@ -20,9 +29,27 @@ const Login = () => {
   });
 
   // 2. Form submission handler
-  const onSubmit = (data) => {
+  const onSubmit = async(data) => {
     console.log('Login data:', data);
     // Add your login API call here
+    try {
+      const response = await userLogin(data).unwrap()
+
+      // Backend returns response.data.user and response.data.access_token
+    const user = response.data.user;
+    const token = response.data.access_token;
+
+    // Save to Redux
+    dispatch(setCredentials({ user, token }));
+
+    // Save to localStorage
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+
+      navigate("/content")
+    } catch (error) {
+      console.log(error)
+    }
     // Example: await loginAPI(data.username, data.password);
   };
 

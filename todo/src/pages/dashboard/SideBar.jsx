@@ -24,10 +24,16 @@ import PersonIcon from '@mui/icons-material/Person';
 import styles from './sidebar.module.scss';
 import PeopleIcon from '@mui/icons-material/People';
 import HomeIcon from '@mui/icons-material/Home';
+import WebAssetIcon from '@mui/icons-material/WebAsset';
+import GroupsIcon from '@mui/icons-material/Groups';
 
 
-
-export default function NestedList({ width = '100%', onToggleSidebar, isCollapsed }) {
+export default function NestedList({
+  width = '100%',
+  onToggleSidebar,
+  isCollapsed,
+  onSelectPage,
+}) {
   const [openItem, setOpenItem] = React.useState(null);
 
   const handleToggle = (item) => {
@@ -57,42 +63,43 @@ export default function NestedList({ width = '100%', onToggleSidebar, isCollapse
             </Tooltip>
           </ListSubheader>
 
-          <Tooltip title="Sent mail" placement="right">
-            <ListItemButton className={styles.listItem} sx={{ mt: 7, justifyContent: 'center' }}>
+          <Tooltip title="HOME" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ mt: 7, justifyContent: 'center' }} onClick={() => onSelectPage('HOME')}>
               <ListItemIcon sx={{ minWidth: 'auto' }}>
-                <SendIcon />
+                <HomeIcon />
               </ListItemIcon>
             </ListItemButton>
           </Tooltip>
 
-          <Tooltip title="Drafts" placement="right">
-            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }}>
+            <Tooltip title="ROLE" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }} onClick={() => onSelectPage('ROLE')}> 
               <ListItemIcon sx={{ minWidth: 'auto' }}>
-                <DraftsIcon />
+                <PersonIcon />
               </ListItemIcon>
             </ListItemButton>
           </Tooltip>
 
-          <Tooltip title="Bookmark" placement="right">
-            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }}>
+            <Tooltip title="USERS" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }} onClick={() => onSelectPage('USERS')}>
               <ListItemIcon sx={{ minWidth: 'auto' }}>
-                <BookmarkIcon />
+                <PeopleIcon />
               </ListItemIcon>
             </ListItemButton>
           </Tooltip>
 
-          <Tooltip title="Inbox" placement="right">
-            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }}>
+          <Tooltip title="TEAM" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }} onClick={() => onSelectPage('TEAM')}>
               <ListItemIcon sx={{ minWidth: 'auto' }}>
-                <InboxIcon />
+                <GroupsIcon />
               </ListItemIcon>
             </ListItemButton>
           </Tooltip>
 
-          <Tooltip title="Photos" placement="right">
-            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }}>
+        
+          <Tooltip title="SDLC" placement="right">
+            <ListItemButton className={styles.listItem} sx={{ justifyContent: 'center' }} onClick={() => onSelectPage('SDLC')}> 
               <ListItemIcon sx={{ minWidth: 'auto' }}>
-                <CameraAltIcon />
+                <LibraryBooksIcon />
               </ListItemIcon>
             </ListItemButton>
           </Tooltip>
@@ -135,63 +142,77 @@ export default function NestedList({ width = '100%', onToggleSidebar, isCollapse
         >
 
            
-          <ListItemButton className={styles.listItem} sx={{ mt: 7 }}>
+          <ListItemButton className={styles.listItem} sx={{ mt: 7 }} onClick={() => onSelectPage('HOME')} >
             <ListItemIcon className={styles.listItemIcon}>
               <HomeIcon />
             </ListItemIcon>
             <ListItemText primary="HOME" className={styles.listItemText} />
           </ListItemButton>
 
-          <ListItemButton className={styles.listItem}>
+
+
+
+          <ListItemButton 
+            onClick={() => handleToggle('MASTERLIST')}
+            className={styles.listItem}
+          >
             <ListItemIcon className={styles.listItemIcon}>
               <LibraryBooksIcon />
             </ListItemIcon>
-            <ListItemText primary="SDLC" className={styles.listItemText} />
-          </ListItemButton>
+            <ListItemText primary="MASTERLIST" className={styles.listItemText} />  
+            {openItem === 'MASTERLIST' ? <ExpandLess /> : <ExpandMore />}
 
-          <ListItemButton className={styles.listItem}>
-            <ListItemIcon className={styles.listItemIcon}>
-              <PeopleIcon />
-            </ListItemIcon>
-            <ListItemText primary="TEAM" className={styles.listItemText} />
           </ListItemButton>
-
-          <ListItemButton className={styles.listItem}>
+          <Collapse in={openItem === 'MASTERLIST'} timeout="auto" unmountOnExit>
+            <List component="div" disablePadding>
+              <ListItemButton className={styles.listItem} onClick={() => onSelectPage('ROLE')}>
             <ListItemIcon className={styles.listItemIcon}>
               <PersonIcon />
             </ListItemIcon>
             <ListItemText primary="ROLE" className={styles.listItemText} />
           </ListItemButton>
 
-          <ListItemButton className={styles.listItem}>
+
+          <ListItemButton className={styles.listItem} onClick={() => onSelectPage('USERS')}>
             <ListItemIcon className={styles.listItemIcon}>
-              <ListAltIcon />
+              <PeopleIcon />
             </ListItemIcon>
-            <ListItemText primary="MASTER LIST" className={styles.listItemText} />
+            <ListItemText primary="USERS" className={styles.listItemText} />
           </ListItemButton>
 
+          <ListItemButton className={styles.listItem} onClick={() => onSelectPage('TEAM')}>
+            <ListItemIcon className={styles.listItemIcon}>
+              <GroupsIcon />
+            </ListItemIcon>
+            <ListItemText primary="TEAM" className={styles.listItemText} />
+          </ListItemButton>
 
-         
-          {/* <ListItemButton 
-            onClick={() => handleToggle('inbox')}
+            </List>
+          </Collapse>
+          
+
+
+          
+          <ListItemButton 
+            onClick={() => handleToggle('SYSTEMS')}
             className={styles.listItem}
           >
             <ListItemIcon className={styles.listItemIcon}>
-              <InboxIcon />
+              <WebAssetIcon />
             </ListItemIcon>
-            <ListItemText primary="Inbox" className={styles.listItemText} />
-            {openItem === 'inbox' ? <ExpandLess /> : <ExpandMore />}
+            <ListItemText primary="SYSTEMS" className={styles.listItemText} />  
+            {openItem === 'SYSTEMS' ? <ExpandLess /> : <ExpandMore />}
           </ListItemButton>
-          <Collapse in={openItem === 'inbox'} timeout="auto" unmountOnExit>
+          <Collapse in={openItem === 'SYSTEMS'} timeout="auto" unmountOnExit>
             <List component="div" disablePadding>
-              <ListItemButton className={styles.nestedItem}>
+              <ListItemButton className={styles.nestedItem} onClick={() => onSelectPage('SDLC')}>
                 <ListItemIcon className={styles.listItemIcon}>
-                  <StarBorder />
+                  <LibraryBooksIcon />
                 </ListItemIcon>
-                <ListItemText primary="Starred" className={styles.listItemText} />
+                <ListItemText primary="SDLC" className={styles.listItemText} />
               </ListItemButton>
             </List>
-          </Collapse> */}
+          </Collapse>
         </List>
       )}
     </Box>
