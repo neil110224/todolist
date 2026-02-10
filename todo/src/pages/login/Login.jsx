@@ -1,4 +1,4 @@
-import { Box, TextField, Button } from '@mui/material';
+import { Box, TextField, Button, Snackbar, Slide } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import reindeer from "../../assets/reindeer.jpg";
@@ -8,49 +8,50 @@ import { useUserLoginMutation } from '../../features/api/login/loginApi';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setCredentials } from '../../features/api/slice/authSlice';
+import React from 'react';
 
+function SlideTransition(props) {
+  return <Slide {...props} direction="left" />; // Slide in from the right
+}
 
 const Login = () => {
-const navigate = useNavigate()
-const dispatch = useDispatch();
-const [userLogin] = useUserLoginMutation()
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const [userLogin] = useUserLoginMutation();
 
-  // 1. Initialize React Hook Form with Yup validation schema
-  const {
-    register,
-    handleSubmit,
-    formState: { errors }
-  } = useForm({
+  // Snackbar state
+  const [snackbarOpen, setSnackbarOpen] = React.useState(false);
+
+  // React Hook Form
+  const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: yupResolver(schema),
-    defaultValues: {
-      username: '',
-      password: ''
-    }
+    defaultValues: { username: '', password: '' }
   });
 
-  // 2. Form submission handler
-  const onSubmit = async(data) => {
-    console.log('Login data:', data);
-    // Add your login API call here
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false);
+  };
+
+  const onSubmit = async (data) => {
     try {
-      const response = await userLogin(data).unwrap()
+      const response = await userLogin(data).unwrap();
 
-      // Backend returns response.data.user and response.data.access_token
-    const user = response.data.user;
-    const token = response.data.access_token;
+      const user = response.data.user;
+      const token = response.data.access_token;
 
-    // Save to Redux
-    dispatch(setCredentials({ user, token }));
+      dispatch(setCredentials({ user, token }));
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
 
-    // Save to localStorage
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(user));
+      // Show success snackbar
+      setSnackbarOpen(true);
 
-      navigate("/content")
+      // Navigate after a short delay so user sees the snackbar
+      setTimeout(() => navigate("*"), 1200);
     } catch (error) {
-      console.log(error)
+      console.log(error);
+      // Optionally show error snackbar
     }
-    // Example: await loginAPI(data.username, data.password);
   };
 
   return (
@@ -62,7 +63,6 @@ const [userLogin] = useUserLoginMutation()
         alignItems: 'center',
       }}
     >
-      {/* CARD */}
       <Box
         sx={{
           width: '100%',
@@ -77,7 +77,7 @@ const [userLogin] = useUserLoginMutation()
           position: 'relative',
         }}
       >
-        {/* LEFT PANEL - 3. Wrapped in form element */}
+        {/* LEFT PANEL - Form */}
         <Box
           component="form"
           onSubmit={handleSubmit(onSubmit)}
@@ -107,7 +107,6 @@ const [userLogin] = useUserLoginMutation()
             </Box>
           </Box>
 
-          {/* 4. Username field with validation */}
           <TextField
             {...register('username')}
             placeholder="Username"
@@ -121,10 +120,9 @@ const [userLogin] = useUserLoginMutation()
                 fontWeight: 700,
                 fontSize: { xs: 12, md: 14 },
               }
-            }}  
+            }}
           />
 
-          {/* 5. Password field with validation */}
           <TextField
             {...register('password')}
             placeholder="Password"
@@ -142,7 +140,6 @@ const [userLogin] = useUserLoginMutation()
             }}
           />
 
-          {/* 6. Submit button */}
           <Button
             type="submit"
             fullWidth
@@ -175,15 +172,9 @@ const [userLogin] = useUserLoginMutation()
           <img
             src={reindeer}
             alt="Work Illustration"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: "center",
-            }}
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }}
           />
 
-          {/* MIS Logo and Copyrights on top */}
           <Box
             sx={{
               position: 'absolute',
@@ -199,35 +190,27 @@ const [userLogin] = useUserLoginMutation()
               textShadow: '0 0 5px rgba(0,0,0,0.5)',
             }}
           >
-            <img
-              src={mis}
-              alt="MIS Logo"
-              style={{
-                width: 50,
-                height: 'auto',
-                objectFit: 'contain',
-              }}
-            />
-            <div sx={{
-              fontFamily: 'Montserrat, sans-serif',
-              fontWeight: 600,
-              fontSize: 12,
-              color: '#fff',
-              textShadow: '0 0 5px rgba(0,0,0,0.5)',
-              textAlign: 'center'
-            }}>
+            <img src={mis} alt="MIS Logo" style={{ width: 50, height: 'auto', objectFit: 'contain' }} />
+            <div style={{ fontFamily: 'Montserrat, sans-serif', fontWeight: 600, fontSize: 12 }}>
               Powered By <strong>MIS</strong>
             </div>
-            <div sx={{
-              fontFamily: 'Montserrat, sans-serif',
-              textShadow: '0 0 5px rgba(0,0,0,0.5)',
-              textAlign: 'center'
-            }}>
+            <div style={{ fontFamily: 'Montserrat, sans-serif' }}>
               All rights reserved © 2021
             </div>
           </Box>
         </Box>
       </Box>
+
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbarOpen}
+        onClose={handleSnackbarClose}
+        autoHideDuration={1200}
+        message="Login Successful!"
+        TransitionComponent={SlideTransition}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} // Bottom-right
+        sx={{ '& .MuiSnackbarContent-root': { bgcolor: 'green' } }} // Green background
+      />
     </Box>
   );
 };

@@ -1,7 +1,34 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+
+// Assuming you have an API service. Replace with your actual API call.
+// Example: import api from '../services/api'; // Or however you import it
+// If you don't have it, create a simple one, e.g.:
+// const api = { updateProfile: (data) => fetch('/api/update-profile', { method: 'POST', body: data }) };
+
+export const updateProfile = createAsyncThunk(
+  "auth/updateProfile",
+  async (profileData, { rejectWithValue }) => {
+    try {
+      // Prepare FormData if a file is included (for profile picture upload)
+      const formData = new FormData();
+      Object.keys(profileData).forEach((key) => {
+        if (profileData[key] !== null && profileData[key] !== undefined) {
+          formData.append(key, profileData[key]);
+        }
+      });
+
+      // Make the API call. Adjust based on your API service.
+      // Assuming api.updateProfile returns a promise with the updated user data.
+      const response = await api.updateProfile(formData); // Or your API method
+      return response.data; // Expected to return the updated user object
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "Update failed");
+    }
+  },
+);
 
 const initialState = {
-  user: JSON.parse(localStorage.getItem("user")) || null, // load user too
+  user: JSON.parse(localStorage.getItem("user")) || null,
   token: localStorage.getItem("token") || null,
   isAuthenticated: !!localStorage.getItem("token"),
 };
@@ -20,6 +47,7 @@ const authSlice = createSlice({
       };
       state.token = token;
       state.isAuthenticated = true;
+      // Optionally save to localStorage here if needed, but initialState loads it
     },
     setToken: (state, action) => {
       state.token = action.payload;
@@ -46,8 +74,30 @@ const authSlice = createSlice({
             action.payload.role?.access_permissions ||
             state.user.access_permissions,
         };
+        // Save updated user to localStorage
+        localStorage.setItem("user", JSON.stringify(state.user));
       }
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        // Update the user in state with the response data
+        state.user = {
+          ...state.user,
+          ...action.payload,
+          access_permissions:
+            action.payload.role?.access_permissions ||
+            state.user?.access_permissions ||
+            [],
+        };
+        // Save to localStorage
+        localStorage.setItem("user", JSON.stringify(state.user));
+      })
+      .addCase(updateProfile.rejected, (state, action) => {
+        // Handle error if needed (e.g., show a toast or log)
+        console.error("Profile update failed:", action.payload);
+      });
   },
 });
 

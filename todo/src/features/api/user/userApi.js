@@ -49,7 +49,7 @@ const userApi = todoListApi
           });
 
           const queryString = queryParams.toString();
-          const url = queryString ? `user?${queryString}` : "user"; // Changed from "charging" to "user"
+          const url = queryString ? `user?${queryString}` : "user";
 
           return {
             url,
@@ -59,10 +59,31 @@ const userApi = todoListApi
         providesTags: ["users"],
       }),
 
+      createUser: build.mutation({
+        query: (data) => ({
+          url: "register",
+          method: "POST",
+          body: data,
+        }),
+        invalidatesTags: ["users"],
+      }),
+
       updateUser: build.mutation({
         query: ({ id, data }) => ({
           url: `user/${id}`,
-          method: "PUT",
+          method: "DELETE",
+          body: data,
+        }),
+        invalidatesTags: (result, error, { id }) => [
+          { type: "users", id },
+          "users",
+        ],
+      }),
+
+      updateUserProfilePicture: build.mutation({
+        query: ({ id, data }) => ({
+          url: `user/${id}/profile-picture`,
+          method: "POST",
           body: data,
         }),
         invalidatesTags: (result, error, { id }) => [
@@ -73,7 +94,7 @@ const userApi = todoListApi
 
       deleteUser: build.mutation({
         query: (id) => ({
-          url: `user/${id}`, // Changed from "charging" to "user"
+          url: `user/${id}`,
           method: "DELETE",
         }),
         invalidatesTags: (result, error, id) => [
@@ -88,8 +109,10 @@ export const {
   useLoginMutation,
   useGetUsersQuery,
   useLazyGetUsersQuery,
+  useCreateUserMutation,
   useUpdateUserMutation,
-  useDeleteUserMutation, // Changed from useDeleteChargingMutation
+  useDeleteUserMutation,
+  useUpdateUserProfilePictureMutation,
 } = userApi;
 
 export default userApi;
